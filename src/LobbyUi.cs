@@ -13,27 +13,38 @@ public partial class App
     private readonly int[] sources=new int[4], difficulties=new int[4];
     private Label lobbyNote=null!;
     private Button launch=null!;
-    private string Group=>solo?"solo":"local";
-    private void OpenLobby(bool single)
+    private const string Group="match";
+    private int LoadInt(string key,int fallback,int min,int max)
     {
-        StopMatch(); solo=single;
-        count=prefs.Int(Group,"count",2,2,4);
-        size=prefs.Int(Group,"size",1,0,2); loops=prefs.Int(Group,"loops",rules.Loops,0,40);
-        goal=prefs.Int(Group,"goal",rules.Goal,1,20); seconds=prefs.Int(Group,"seconds",rules.Seconds,30,180);
-        items=prefs.Int(Group,"items",0,0,1)==1; seedText=prefs.Str(Group,"seed","");
+        foreach(string group in new[]{Group,"local","solo"})
+            if(prefs.File.HasSectionKey(group,key)) return prefs.Int(group,key,fallback,min,max);
+        return fallback;
+    }
+    private string LoadStr(string key,string fallback)
+    {
+        foreach(string group in new[]{Group,"local","solo"})
+            if(prefs.File.HasSectionKey(group,key)) return prefs.Str(group,key,fallback);
+        return fallback;
+    }
+    private void OpenLobby()
+    {
+        StopMatch();
+        count=LoadInt("count",2,2,4);
+        size=LoadInt("size",1,0,2); loops=LoadInt("loops",rules.Loops,0,40);
+        goal=LoadInt("goal",rules.Goal,1,20); seconds=LoadInt("seconds",rules.Seconds,30,180);
+        items=LoadInt("items",0,0,1)==1; seedText=LoadStr("seed","");
         for(int i=0;i<4;i++)
         {
-            int fallback=i==0?0:i==1 && !solo?1:4;
-            sources[i]=prefs.Int(Group,"source"+i,fallback,0,1000);
-            difficulties[i]=prefs.Int(Group,"difficulty"+i,1,0,2);
-            if(sources[i]>=5 && !Input.GetConnectedJoypads().Contains(sources[i]-5)) sources[i]=fallback;
+            sources[i]=LoadInt("source"+i,i==0?0:4,0,1000);
+            difficulties[i]=LoadInt("difficulty"+i,1,0,2);
+            if(sources[i]>=5 && !Input.GetConnectedJoypads().Contains(sources[i]-5)) sources[i]=i==0?0:4;
         }
         Lobby();
     }
     private void Lobby()
     {
         Clear(Page.Lobby);
-        Label(ui,T(solo?"SOLO":"LOCAL"),48,48,700,72,48,Ink,true);
+        Label(ui,T("LOBBY"),48,48,700,72,48,Ink,true);
         Label(ui,T("CREW"),50,143,540,46,25,Ink,true);
         Options(ui,["2","3","4"],count-2,535,144,108,i=>{count=i+2; Lobby();});
         Rect(ui,Line,50,200,592,1);
@@ -43,9 +54,9 @@ public partial class App
             int index=i, y=228+i*89;
             Rect(ui,Tank.Inks[i],51,y+4,7,45);
             Label(ui,"P"+(i+1),70,y,59,52,25,Ink,true);
-            var ids=new List<int>();
-            if(!solo || i==0) { ids.AddRange(new[]{0,1,2,3}); ids.AddRange(devices.Select(j=>5+j)); }
-            if(!solo || i>0) ids.Add(4);
+            var ids=new List<int>{0,1,2,3};
+            ids.AddRange(devices.Select(j=>5+j));
+            ids.Add(4);
             if(!ids.Contains(sources[i])) sources[i]=ids[0];
             string Title(int id)=> id==4?T("BOT"):id<4?T("KEYBOARD")+" "+(id+1):T("PAD")+" "+(id-4);
             Options(ui,ids.Select(Title).ToArray(),ids.IndexOf(sources[i]),140,y,239,n=>{sources[index]=ids[n];Lobby();});
@@ -56,17 +67,18 @@ public partial class App
                 Label(ui,key,393,y,263,50,15,Ink);
             }
         }
-        Rect(ui,Line,688,143,1,430);
-        Label(ui,T("RULES"),734,142,470,47,25,Ink,true);
+        Rect(ui,Line,688,143,1,420);
+        Label(ui,T("MAZE"),734,142,470,42,25,Ink,true);
+        Label(ui,T("MATCH"),734,360,470,42,25,Ink,true);
         void Caption(string key,int y)=>Label(ui,T(key),735,y,206,46,20,Ink);
-        Caption("MODE",205); Options(ui,[T("CLASSIC"),T("ITEM_MODE")],items?1:0,951,205,278,i=>items=i==1);
-        Caption("MAP",264); Options(ui,[T("SMALL"),T("MEDIUM"),T("LARGE")],size,951,264,278,i=>size=i);
-        Caption("LOOPS",323); Spin(loops,0,40,1,323,n=>loops=n,"%");
-        Caption("GOAL",382); Spin(goal,1,20,1,382,n=>goal=n,"");
-        Caption("DURATION",441); Spin(seconds,30,180,1,441,n=>seconds=n,"s");
-        Caption("SEED",500);
+        Caption("MAP",190); Options(ui,[T("SMALL"),T("MEDIUM"),T("LARGE")],size,951,190,278,i=>size=i);
+        Caption("LOOPS",244); Spin(loops,0,40,1,244,n=>loops=n,"%");
+        Caption("SEED",298);
         var seed=new LineEdit {Text=seedText,PlaceholderText=T("RANDOM"),MaxLength=11};
-        seed.TextChanged+=s=>{seedText=s;ValidateLobby();}; Place(ui,seed,951,500,278,46);
+        seed.TextChanged+=s=>{seedText=s;ValidateLobby();}; Place(ui,seed,951,298,278,46);
+        Caption("ITEMS",408); Options(ui,[T("OFF"),T("ON")],items?1:0,951,408,278,i=>items=i==1);
+        Caption("GOAL",462); Spin(goal,1,20,1,462,n=>goal=n,"");
+        Caption("DURATION",516); Spin(seconds,30,180,1,516,n=>seconds=n,"s");
         lobbyNote=Label(ui,"",49,607,1170,40,17,Accent);
         Button(ui,T("BACK"),50,687,210,62,Menu);
         launch=Button(ui,T("PLAY"),891,687,338,62,Launch,true);

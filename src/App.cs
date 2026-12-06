@@ -11,12 +11,11 @@ public partial class App : Node
     private MatchRules rules=null!;
     private Preferences prefs=null!;
     private MatchController? match;
-    private bool solo,fromPause,reduce;
+    private bool fromPause,reduce;
     private int volume, resolution;
     private string language="en";
     private readonly Dictionary<string,AudioStream> clips=new();
     private AudioStreamPlayer sound=null!;
-    private MatchConfig? lastConfig;
     private Label? timer,roundNo,centerMessage;
     private readonly List<Label> scoreLabels=new();
     private readonly List<Label> statusLabels=new();
@@ -68,11 +67,7 @@ public partial class App : Node
         Place(ui,poster,608,126,624,562);
         Label(ui,"TANK",48,126,554,108,106,Ink,true);
         Label(ui,"TROUBLE",45,229,565,117,105,Accent,true);
-        var modes=new VBoxContainer();
-        modes.AddThemeConstantOverride("separation",15);
-        Place(ui,modes,53,390,491,137);
-        Button(modes,T("SOLO"),0,0,491,61,()=>OpenLobby(true),true).GrabFocus();
-        Button(modes,T("LOCAL"),0,0,491,59,()=>OpenLobby(false));
+        Button(ui,T("START"),53,390,491,61,OpenLobby,true).GrabFocus();
         Button(ui,T("SETTINGS"),49,643,166,45,()=>OpenSettings(false));
         Button(ui,T("QUIT"),231,643,132,45,()=>GetTree().Quit());
     }
@@ -86,7 +81,7 @@ public partial class App : Node
     }
     private void Start(MatchConfig config)
     {
-        StopMatch(); lastConfig=config;
+        StopMatch();
         match=GD.Load<PackedScene>("res://scenes/Match.tscn").Instantiate<MatchController>();
         match.Config=config; match.Rules=rules; match.Inputs=prefs.Bindings; match.Sound=Play; match.ReduceMotion=reduce;
         AddChild(match);
@@ -117,8 +112,11 @@ public partial class App : Node
         Button(ui,T("PAUSE"),24,723,231,50,Pause);
         centerMessage=Label(ui,"",350,14,870,52,30,Ink,true);
         centerMessage.HorizontalAlignment=HorizontalAlignment.Center;
-        var mode=Label(ui,T(match.Config.Items?"ITEM_MODE":"CLASSIC"),350,738,870,45,17,Ink);
-        mode.HorizontalAlignment=HorizontalAlignment.Center;
+        if(match.Config.Items)
+        {
+            var items=Label(ui,T("ITEMS"),350,738,870,45,17,Ink);
+            items.HorizontalAlignment=HorizontalAlignment.Center;
+        }
         UpdateHud();
     }
     private void UpdateHud()
@@ -162,7 +160,7 @@ public partial class App : Node
         var resume=Button(actions,T("RESUME"),0,0,400,56,Resume,true); resume.Disabled=missing;
         if(!missing) resume.GrabFocus();
         Button(actions,T("SETTINGS"),0,0,400,54,()=>OpenSettings(true));
-        Button(actions,T("LOBBY"),0,0,400,54,()=>OpenLobby(solo));
+        Button(actions,T("LOBBY"),0,0,400,54,OpenLobby);
         Button(actions,T("MENU"),0,0,400,54,Menu);
     }
     private void Resume()
@@ -185,9 +183,8 @@ public partial class App : Node
             Label(ui,SourceName(seat),290,y,600,54,23,Ink);
             Label(ui,state.Scores[i].ToString(),1100,y,101,54,34,Ink,true);
         }
-        Button(ui,T("REMATCH"),62,666,520,67,()=>Start(seedText.Length==0?lastConfig! with { Seed=Random.Shared.Next() }:lastConfig!),true).GrabFocus();
-        Button(ui,T("LOBBY"),610,666,300,67,()=>OpenLobby(solo));
-        Button(ui,T("MENU"),935,666,285,67,Menu);
+        Button(ui,T("MENU"),62,666,360,67,Menu);
+        Button(ui,T("LOBBY"),450,666,767,67,OpenLobby,true).GrabFocus();
     }
     private void PadChanged(long id,bool connected)
     {
