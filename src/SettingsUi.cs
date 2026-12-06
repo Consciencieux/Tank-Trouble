@@ -13,10 +13,10 @@ public partial class App
     private void Settings()
     {
         Clear(Page.Settings); Header(T("SETTINGS"));
-        Label(ui,T("SETTINGS"),50,105,990,70,48,Light,true);
-        Label(ui,T("DISPLAY"),51,198,535,52,25,Lime,true);
-        Label(ui,T("CONTROLS"),684,198,350,52,25,Lime,true);
-        void Caption(string key,int y)=>Label(ui,T(key),51,y,202,48,20,Muted);
+        Label(ui,T("SETTINGS"),50,105,990,70,48,Ink,true);
+        Label(ui,T("DISPLAY"),51,198,535,52,25,Ink,true);
+        Label(ui,T("CONTROLS"),684,198,350,52,25,Ink,true);
+        void Caption(string key,int y)=>Label(ui,T(key),51,y,202,48,20,Ink);
         Caption("LANGUAGE",278);
         Options(ui,["English","简体中文"],language=="zh"?1:0,270,278,290,i=>{
             language=i==1?"zh":"en"; TranslationServer.SetLocale(language); prefs.Set("screen","language",language); Settings();
@@ -29,7 +29,7 @@ public partial class App
         Options(ui,[T("ON"),T("OFF")],reduce?1:0,270,467,290,i=>{reduce=i==1; if(match!=null)match.ReduceMotion=reduce;prefs.Set("screen","reduce",i);});
         Caption("VOLUME",532);
         var slider=new HSlider {MinValue=0,MaxValue=100,Step=1,Value=volume};
-        var level=Label(ui,volume+"%",486,531,90,47,18,Light);
+        var level=Label(ui,volume+"%",486,531,90,47,18,Ink);
         slider.ValueChanged+=n=>{SetVolume((int)n); level.Text=volume+"%"; prefs.Set("audio","volume",volume);};
         Place(ui,slider,270,545,198,27);
         Rect(ui,Line,622,207,1,407);
@@ -37,10 +37,10 @@ public partial class App
         for(int i=0;i<5;i++)
         {
             int index=i,y=278+i*63;
-            Label(ui,T(KeyActions[i]),687,y,237,49,21,Muted);
+            Label(ui,T(KeyActions[i]),687,y,237,49,21,Ink);
             Button(ui,listen==i?T("PRESS_KEY"):KeyName(prefs.Bindings.Keys[keySet][i]),948,y,275,48,()=>{listen=index; Settings();});
         }
-        keyMessage=Label(ui,T("PAD_HELP"),684,608,545,50,16,Muted);
+        keyMessage=Label(ui,T("PAD_HELP"),684,608,545,50,16,Ink);
         Rect(ui,Line,48,682,1184,1);
         Button(ui,T("BACK"),50,706,210,58,CloseSettings).GrabFocus();
     }

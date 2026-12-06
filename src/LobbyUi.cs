@@ -33,8 +33,8 @@ public partial class App
     private void Lobby()
     {
         Clear(Page.Lobby); Header(T(solo?"SOLO":"LOCAL"));
-        Label(ui,T("LOBBY"),48,100,700,72,48,Light,true);
-        Label(ui,T("CREW"),50,195,540,46,25,Lime,true);
+        Label(ui,T("LOBBY"),48,100,700,72,48,Ink,true);
+        Label(ui,T("CREW"),50,195,540,46,25,Ink,true);
         Options(ui,["2","3","4"],count-2,535,196,108,i=>{count=i+2; Lobby();});
         Rect(ui,Line,50,252,592,1);
         var devices=Input.GetConnectedJoypads();
@@ -42,7 +42,7 @@ public partial class App
         {
             int index=i, y=280+i*89;
             Rect(ui,Tank.Inks[i],51,y+4,7,45);
-            Label(ui,"P"+(i+1),70,y,59,52,25,Light,true);
+            Label(ui,"P"+(i+1),70,y,59,52,25,Ink,true);
             var ids=new List<int>();
             if(!solo || i==0) { ids.AddRange(new[]{0,1,2,3}); ids.AddRange(devices.Select(j=>5+j)); }
             if(!solo || i>0) ids.Add(4);
@@ -53,12 +53,12 @@ public partial class App
             else
             {
                 string key=sources[i]<4?string.Join("  ",prefs.Bindings.Keys[sources[i]].Select(KeyName)):T("PAD_KEYS");
-                Label(ui,key,393,y,263,50,15,Muted);
+                Label(ui,key,393,y,263,50,15,Ink);
             }
         }
         Rect(ui,Line,688,195,1,436);
-        Label(ui,T("RULES"),734,194,470,47,25,Lime,true);
-        void Caption(string key,int y)=>Label(ui,T(key),735,y,206,46,20,Muted);
+        Label(ui,T("RULES"),734,194,470,47,25,Ink,true);
+        void Caption(string key,int y)=>Label(ui,T(key),735,y,206,46,20,Ink);
         Caption("MODE",257); Options(ui,[T("CLASSIC"),T("ITEM_MODE")],items?1:0,951,257,278,i=>items=i==1);
         Caption("MAP",316); Options(ui,[T("SMALL"),T("MEDIUM"),T("LARGE")],size,951,316,278,i=>size=i);
         Caption("LOOPS",375); Spin(loops,0,40,1,375,n=>loops=n,"%");
@@ -68,7 +68,7 @@ public partial class App
         var seed=new LineEdit {Text=seedText,PlaceholderText=T("RANDOM"),MaxLength=11};
         seed.TextChanged+=s=>{seedText=s;ValidateLobby();}; Place(ui,seed,951,552,278,46);
         Rect(ui,Line,48,652,1184,1);
-        lobbyNote=Label(ui,"",49,607,1170,40,17,new Color("ffc294"));
+        lobbyNote=Label(ui,"",49,607,1170,40,17,Accent);
         Button(ui,T("BACK"),50,687,210,62,Menu);
         launch=Button(ui,T("PLAY"),891,687,338,62,Launch,true);
         ValidateLobby();

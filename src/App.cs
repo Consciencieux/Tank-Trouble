@@ -63,9 +63,9 @@ public partial class App : Node
     }
     private void Header(string right)
     {
-        Rect(ui,Lime,48,39,17,17);
-        Label(ui,"TANK TROUBLE",78,23,315,46,25,Light,true);
-        var hint=Label(ui,right,675,26,556,40,17,Muted);
+        Rect(ui,Accent,48,39,17,17);
+        Label(ui,"TANK TROUBLE",78,23,315,46,25,Ink,true);
+        var hint=Label(ui,right,675,26,556,40,17,Ink);
         hint.HorizontalAlignment=HorizontalAlignment.Right;
         Rect(ui,Line,48,79,1184,1);
     }
@@ -74,9 +74,9 @@ public partial class App : Node
         StopMatch(); Clear(Page.Menu); Header(T("OFFLINE"));
         var poster=new Poster {MouseFilter=Control.MouseFilterEnum.Ignore,ClipContents=true};
         Place(ui,poster,608,126,624,562);
-        Label(ui,"TANK",48,139,554,108,106,Light,true);
-        Label(ui,"TROUBLE",45,242,565,117,105,Lime,true);
-        Label(ui,T("TAGLINE"),54,380,540,56,22,Muted);
+        Label(ui,"TANK",48,139,554,108,106,Ink,true);
+        Label(ui,"TROUBLE",45,242,565,117,105,Accent,true);
+        Label(ui,T("TAGLINE"),54,380,540,56,22,Ink);
         var modes=new VBoxContainer();
         modes.AddThemeConstantOverride("separation",15);
         Place(ui,modes,53,487,491,137);
@@ -85,7 +85,7 @@ public partial class App : Node
         Rect(ui,Line,48,716,1184,1);
         Button(ui,T("SETTINGS"),49,733,166,45,()=>OpenSettings(false));
         Button(ui,T("QUIT"),231,733,132,45,()=>GetTree().Quit());
-        var info=Label(ui,T("PLAYERS"),780,731,452,48,18,Muted);
+        var info=Label(ui,T("PLAYERS"),780,731,452,48,18,Ink);
         info.HorizontalAlignment=HorizontalAlignment.Right;
     }
     private void StopMatch()
@@ -114,23 +114,23 @@ public partial class App : Node
         Clear(Page.Game,false);
         Rect(ui,Skin.Panel,0,0,280,800);
         Rect(ui,Line,279,0,1,800);
-        Label(ui,"TANK TROUBLE",25,23,244,46,25,Lime,true);
-        roundNo=Label(ui,"",26,92,237,39,24,Light,true);
-        timer=Label(ui,"",23,128,245,77,56,Light,true);
-        Label(ui,T("GOAL")+"   "+match!.Config.Goal,26,211,237,38,18,Muted);
+        Label(ui,"TANK TROUBLE",25,23,244,46,25,Ink,true);
+        roundNo=Label(ui,"",26,92,237,39,24,Ink,true);
+        timer=Label(ui,"",23,128,245,77,56,Ink,true);
+        Label(ui,T("GOAL")+"   "+match!.Config.Goal,26,211,237,38,18,Ink);
         scoreLabels.Clear(); statusLabels.Clear();
         for(int i=0;i<match.Tanks.Count;i++)
         {
             var t=match.Tanks[i]; int y=279+i*87;
             Rect(ui,Line,24,y-7,230,1); Rect(ui,Tank.Inks[t.Mark],26,y+6,6,49);
-            Label(ui,"P"+(t.Mark+1),44,y,75,32,22,Light,true);
-            scoreLabels.Add(Label(ui,"",199,y,55,40,32,Lime,true));
-            statusLabels.Add(Label(ui,"",44,y+32,205,32,16,Muted));
+            Label(ui,"P"+(t.Mark+1),44,y,75,32,22,Ink,true);
+            scoreLabels.Add(Label(ui,"",199,y,55,40,32,Ink,true));
+            statusLabels.Add(Label(ui,"",44,y+32,205,32,16,Ink));
         }
         Button(ui,T("PAUSE"),24,723,231,50,Pause);
-        centerMessage=Label(ui,"",350,14,870,52,30,Lime,true);
+        centerMessage=Label(ui,"",350,14,870,52,30,Ink,true);
         centerMessage.HorizontalAlignment=HorizontalAlignment.Center;
-        var mode=Label(ui,T(match.Config.Items?"ITEM_MODE":"CLASSIC"),350,738,870,45,17,Muted);
+        var mode=Label(ui,T(match.Config.Items?"ITEM_MODE":"CLASSIC"),350,738,870,45,17,Ink);
         mode.HorizontalAlignment=HorizontalAlignment.Center;
         UpdateHud();
     }
@@ -164,11 +164,11 @@ public partial class App : Node
     private void PausePanel()
     {
         Clear(Page.Pause,false);
-        Rect(ui,new Color("102223df"),0,0,1280,800);
+        Rect(ui,new Color(Ink,.16f),0,0,1280,800);
         Rect(ui,Skin.Panel,400,122,480,552);
-        Label(ui,T("PAUSED"),440,158,410,82,45,Light,true);
+        Label(ui,T("PAUSED"),440,158,410,82,45,Ink,true);
         bool missing=MissingPad();
-        if(missing) Label(ui,T("RECONNECT"),440,240,410,55,18,Lime);
+        if(missing) Label(ui,T("RECONNECT"),440,240,410,55,18,Accent);
         var actions=new VBoxContainer();
         actions.AddThemeConstantOverride("separation",15);
         Place(ui,actions,440,310,400,280);
@@ -187,16 +187,16 @@ public partial class App : Node
     {
         Clear(Page.Results); Header(T("MATCH_END"));
         var state=match!.State;
-        Label(ui,string.Format(T("CHAMPION"),"P"+(match.Tanks[state.Winner].Mark+1)),60,138,1160,110,65,Lime,true);
+        Label(ui,string.Format(T("CHAMPION"),"P"+(match.Tanks[state.Winner].Mark+1)),60,138,1160,110,65,Ink,true);
         var order=Enumerable.Range(0,match.Tanks.Count).OrderByDescending(i=>state.Scores[i]);
         int rank=0;
         foreach(int i in order)
         {
             int y=300+rank++*72; var seat=match.Config.Seats[i];
             Rect(ui,Line,62,y-8,1155,1); Rect(ui,Tank.Inks[seat.Color],64,y+5,10,41);
-            Label(ui,"P"+(seat.Color+1),100,y,140,54,32,Light,true);
-            Label(ui,SourceName(seat),290,y,600,54,23,Muted);
-            Label(ui,state.Scores[i].ToString(),1100,y,101,54,34,Lime,true);
+            Label(ui,"P"+(seat.Color+1),100,y,140,54,32,Ink,true);
+            Label(ui,SourceName(seat),290,y,600,54,23,Ink);
+            Label(ui,state.Scores[i].ToString(),1100,y,101,54,34,Ink,true);
         }
         Button(ui,T("REMATCH"),62,666,520,67,()=>Start(seedText.Length==0?lastConfig! with { Seed=Random.Shared.Next() }:lastConfig!),true).GrabFocus();
         Button(ui,T("LOBBY"),610,666,300,67,()=>OpenLobby(solo));
