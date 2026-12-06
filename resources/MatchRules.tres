@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="MatchRules" load_steps=2 format=3]
+[ext_resource type="Script" path="res://src/MatchRules.cs" id="1"]
+[resource]
+script = ExtResource("1")
+CellSize = 96.0
+Wall = 8.0
+TankRadius = 22.0
+Forward = 145.0
+Reverse = 110.0
+TurnDegrees = 180.0
+Acceleration = 900.0
+Brake = 1100.0
+ShotRadius = 4.0
+ShotSpeed = 330.0
+ShotLife = 7.0
+Muzzle = 27.0
+Cooldown = 0.28
+Capacity = 5
+Goal = 5
+Seconds = 90
+Loops = 20
+Countdown = 3.0
+Settlement = 2.0
+PickupInterval = 12.0
+PickupLife = 10.0
+PickupLimit = 2
+ShieldLife = 8.0
+BoostLife = 5.0
+BoostFactor = 1.25
