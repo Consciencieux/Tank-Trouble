@@ -172,16 +172,24 @@ public partial class MatchController : Node2D
         if(tank.FireWait>0 || tank.InFlight>=Rules.Capacity) return;
         bool burst=tank.Effect==Power.Burst, laser=tank.Effect==Power.Laser;
         int before=tank.InFlight;
+        // MoveAndCollide can leave the physics body at the previous position until transforms flush.
+        var physicsPosition=PhysicsServer2D.BodyGetState(tank.GetRid(), PhysicsServer2D.BodyState.Transform)
+            .AsTransform2D().Origin;
+        var launchFrom=tank.GlobalPosition;
+        float launchSeparation=tank.Rules.TankRadius+Rules.ShotRadius+.1f;
+        float launchSeparationSquared=launchSeparation*launchSeparation;
         foreach(float angle in burst?new[]{0f,-.5f,.5f}:new[]{0f})
         {
             if(tank.InFlight>=Rules.Capacity) break;
             var direction=tank.Facing.Rotated(angle);
-            Vector2 origin=tank.Position;
+            Vector2 origin=launchFrom;
             bool placed=false;
             for(float extra=0;extra<=24 && !placed;extra+=4)
             {
-                origin=tank.Position+direction*(Rules.Muzzle+extra);
-                if(!ClearLine(tank.Position,origin,Rules.ShotRadius)) continue;
+                origin=launchFrom+direction*(Rules.Muzzle+extra);
+                if(origin.DistanceSquaredTo(physicsPosition)<=launchSeparationSquared ||
+                   origin.DistanceSquaredTo(launchFrom)<=launchSeparationSquared) continue;
+                if(!ClearLine(launchFrom,origin,Rules.ShotRadius)) continue;
                 using var circle=new CircleShape2D { Radius=Rules.ShotRadius };
                 using var query=new PhysicsShapeQueryParameters2D {Shape=circle,CollisionMask=1,Transform=new Transform2D(0,origin)};
                 if(GetWorld2D().DirectSpaceState.IntersectShape(query,1).Count>0) continue;
@@ -189,7 +197,7 @@ public partial class MatchController : Node2D
             }
             if(!placed) continue;
             var shot=ShotScene.Instantiate<Projectile>();
-            shot.OwnerTank=tank; shot.Position=origin; shot.Direction=direction; shot.Life=Rules.ShotLife;
+            shot.OwnerTank=tank; shot.Position=world.ToLocal(origin); shot.Direction=direction; shot.Life=Rules.ShotLife;
             world.AddChild(shot); Shots.Add(shot);
         }
         if(tank.InFlight==before) return;
