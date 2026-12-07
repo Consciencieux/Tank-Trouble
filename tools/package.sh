@@ -20,7 +20,7 @@ for platform in mac windows linux; do
   target="$stage/$platform"
   mkdir -p "$target/docs"
   cp LICENSE README.md THIRD_PARTY_NOTICES.md "$target/"
-  cp docs/*LICENSE.txt docs/dotnet-THIRD-PARTY-NOTICES.txt "$target/docs/"
+  cp docs/*LICENSE.txt docs/*-THIRD-PARTY-NOTICES.txt "$target/docs/"
 done
 ditto -c -k --sequesterRsrc "$stage/mac" "$stage/TankTrouble-macOS.zip"
 (cd "$stage/windows" && zip -qr "$stage/TankTrouble-Windows-x64.zip" .)

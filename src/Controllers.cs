@@ -5,7 +5,7 @@ using System.Linq;
 public readonly record struct PlayerCommand(float Throttle, float Turn, bool FirePressed);
 public interface IPlayerController { PlayerCommand Read(float delta); }
 public enum Source { Keyboard, Pad, Bot }
-public sealed record Seat(int Color, Source Source, int Device, int Difficulty);
+public sealed record Seat(int Color, Source Source, int Device, int Difficulty, string? ModelPath=null);
 public sealed record MatchConfig(Seat[] Seats, int Size, int Loops, int Goal, int Time, int Seed, bool Items);
 public sealed class HumanController(Seat seat, Bindings bindings) : IPlayerController
 {

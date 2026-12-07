@@ -62,3 +62,7 @@
 "PRESS_KEY","Press a key…","按下新键…"
 "PAD_HELP","Controller: steer with stick or D-pad · A fires · Start pauses.","手柄：左摇杆或方向键驾驶，A 发射，Start 暂停。"
 "KEY_USED","This key is in use. Choose another key or press Esc.","该键已被占用，请选择其他按键，或按 Esc 取消。"
+"AI","AI","AI"
+"MODEL_REQUIRED","Import an ONNX model for","请为此位置导入 ONNX 模型"
+"IMPORT_DRIVER","Import ONNX…","导入 ONNX…"
+"MODEL_ERROR","Model could not be loaded.","模型加载失败。"
