@@ -17,18 +17,12 @@ public partial class Arena : StaticBody2D
     public override void _Draw()
     {
         var size = (Vector2)Layout.Size * Rules.CellSize;
-        DrawRect(new Rect2(Vector2.Zero,size),Skin.Paper);
-        for (int i = 0; i < Layout.Count; i++)
-        {
-            var p = Layout.Center(i);
-            DrawLine(p-new Vector2(4,0),p+new Vector2(4,0),Skin.Grid,1);
-            DrawLine(p-new Vector2(0,4),p+new Vector2(0,4),Skin.Grid,1);
-        }
+        float margin = Rules.Wall/2f;
+        DrawRect(new Rect2(-Vector2.One*margin,size+Vector2.One*Rules.Wall),Skin.Paper);
         foreach (var edge in Layout.Walls)
         {
             Vector2 a = (Vector2)edge.A * Rules.CellSize, b = (Vector2)edge.B * Rules.CellSize;
             var wall = new Rect2(a-Vector2.One*Rules.Wall/2,(b-a).Abs()+Vector2.One*Rules.Wall);
-            DrawRect(new Rect2(wall.Position+new Vector2(2,4),wall.Size),new Color(0,0,0,.08f));
             DrawRect(wall,Skin.Ink);
         }
     }

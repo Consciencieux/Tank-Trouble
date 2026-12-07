@@ -4,7 +4,7 @@ public static class Skin
 {
     public static readonly Color Back=new("f5f5f5"), Panel=new("ffffff"), Raised=new("ffffff"), Light=new("ffffff"), Accent=new("dc2626"), Line=new("c6c6c6");
     public static readonly Color AccentHover=new("c81d25"), AccentPressed=new("b91c1c"), RaisedHover=new("f3f3f3"), RaisedPressed=new("e8e8e8");
-    public static readonly Color Paper=new("ffffff"), Ink=new("000000"), Grid=new("c6c6c6");
+    public static readonly Color Paper=new("ffffff"), Ink=new("000000"), Grid=new("c6c6c6"), Hint=new("8a8a8a");
     public static readonly SystemFont Font=new() { FontNames=["Avenir Next","Segoe UI","Noto Sans CJK SC","PingFang SC","Microsoft YaHei","sans-serif"] };
     public static readonly SystemFont Bold=new() { FontNames=["Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei","sans-serif"],FontWeight=800 };
     public static StyleBoxFlat Box(Color fill,int border=0)
@@ -31,7 +31,7 @@ public static class Skin
         theme.SetColor("font_color","Label",Ink);
         theme.SetStylebox("normal","LineEdit",Box(Raised,1));
         theme.SetColor("font_color","LineEdit",Ink);
-        theme.SetColor("font_placeholder_color","LineEdit",Ink);
+        theme.SetColor("font_placeholder_color","LineEdit",Hint);
         theme.SetColor("font_uneditable_color","LineEdit",Ink);
         theme.SetColor("font_selected_color","LineEdit",Light);
         theme.SetColor("caret_color","LineEdit",Ink);
@@ -66,7 +66,7 @@ public static class Skin
         Place(p,l,x,y,w,h);
         return l;
     }
-    public static Button Button(Control p,string title,int x,int y,int w,int h,Action act,bool primary=false)
+    public static Button Button(Control p,string title,int x,int y,int w,int h,Action act,bool primary=false,bool quiet=false)
     {
         var b=new Button { Text=title,MouseDefaultCursorShape=Control.CursorShape.PointingHand };
         if(primary)
@@ -78,6 +78,14 @@ public static class Skin
             b.AddThemeStyleboxOverride("focus",focus);
             foreach(string key in new[]{"font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"}) b.AddThemeColorOverride(key,Light);
             b.AddThemeFontOverride("font",Bold);
+        }
+        else if(quiet)
+        {
+            b.AddThemeStyleboxOverride("normal",Box(Colors.Transparent));
+            b.AddThemeStyleboxOverride("hover",Box(RaisedHover));
+            b.AddThemeStyleboxOverride("pressed",Box(RaisedPressed));
+            var quietFocus=Box(Colors.Transparent,2); quietFocus.BorderColor=Accent;
+            b.AddThemeStyleboxOverride("focus",quietFocus);
         }
         if(p is Container) b.CustomMinimumSize=new(w,h);
         b.Pressed+=act; Place(p,b,x,y,w,h);

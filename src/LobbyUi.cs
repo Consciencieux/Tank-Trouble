@@ -67,28 +67,44 @@ public partial class App
                 Label(ui,key,393,y,263,50,15,Ink);
             }
         }
-        Rect(ui,Line,688,143,1,420);
-        Label(ui,T("MAZE"),734,142,470,42,25,Ink,true);
-        Label(ui,T("MATCH"),734,360,470,42,25,Ink,true);
-        void Caption(string key,int y)=>Label(ui,T(key),735,y,206,46,20,Ink);
-        Caption("MAP",190); Options(ui,[T("SMALL"),T("MEDIUM"),T("LARGE")],size,951,190,278,i=>size=i);
-        Caption("LOOPS",244); Spin(loops,0,40,1,244,n=>loops=n,"%");
+        Rect(ui,Ink,728,143,2,420);
+        Label(ui,T("MAZE"),792,142,200,42,25,Ink,true);
+        Label(ui,T("MATCH"),792,360,200,42,25,Ink,true);
+        void Caption(string key,int y)=>Label(ui,T(key),792,y,180,46,20,Ink);
+        Caption("MAP",190); Options(ui,[T("SMALL"),T("MEDIUM"),T("LARGE")],size,980,190,260,i=>size=i);
+        Caption("LOOPS",244); Stepper(loops,0,40,1,244,n=>loops=n,"%");
         Caption("SEED",298);
-        var seed=new LineEdit {Text=seedText,PlaceholderText=T("RANDOM"),MaxLength=11};
-        seed.TextChanged+=s=>{seedText=s;ValidateLobby();}; Place(ui,seed,951,298,278,46);
-        Caption("ITEMS",408); Options(ui,[T("OFF"),T("ON")],items?1:0,951,408,278,i=>items=i==1);
-        Caption("GOAL",462); Spin(goal,1,20,1,462,n=>goal=n,"");
-        Caption("DURATION",516); Spin(seconds,30,180,1,516,n=>seconds=n,"s");
+        var seed=new LineEdit {Text=seedText,PlaceholderText=T("SEED_HINT"),MaxLength=11};
+        seed.TextChanged+=s=>{seedText=s;ValidateLobby();}; Place(ui,seed,980,298,260,46);
+        Caption("ITEMS",408); Options(ui,[T("OFF"),T("ON")],items?1:0,980,408,260,i=>items=i==1);
+        Caption("GOAL",462); Stepper(goal,1,20,1,462,n=>goal=n,"");
+        Caption("DURATION",516); Stepper(seconds,30,180,1,516,n=>seconds=n,"s");
         lobbyNote=Label(ui,"",49,607,1170,40,17,Accent);
         Button(ui,T("BACK"),50,687,210,62,Menu);
         launch=Button(ui,T("PLAY"),891,687,338,62,Launch,true);
         ValidateLobby();
         if(!launch.Disabled) launch.GrabFocus();
     }
-    private void Spin(int value,int min,int max,int step,int y,Action<int> change,string suffix)
+    private void Stepper(int value,int min,int max,int step,int y,Action<int> change,string suffix)
     {
-        var spin=new SpinBox {MinValue=min,MaxValue=max,Step=step,Value=value,Suffix=suffix,UpdateOnTextChanged=true};
-        spin.ValueChanged+=n=>change((int)n); Place(ui,spin,951,y,278,46);
+        var panel=new PanelContainer();
+        var frame=Box(Raised,1);
+        frame.SetContentMarginAll(0);
+        panel.AddThemeStyleboxOverride("panel",frame);
+        Place(ui,panel,980,y,260,46);
+        var row=new HBoxContainer();
+        row.AddThemeConstantOverride("separation",0);
+        panel.AddChild(row);
+        void Set(int next)
+        {
+            next=Mathf.Clamp(next,min,max);
+            if(next==value) return;
+            change(next); Lobby();
+        }
+        Button(row,"−",0,0,48,46,()=>Set(value-step),quiet:true);
+        var read=new Label{Text=value+suffix,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};
+        row.AddChild(read);
+        Button(row,"+",0,0,48,46,()=>Set(value+step),quiet:true);
     }
     private void ValidateLobby()
     {

@@ -19,6 +19,7 @@ public partial class App : Node
     private Label? timer,roundNo,centerMessage;
     private readonly List<Label> scoreLabels=new();
     private readonly List<Label> statusLabels=new();
+    private readonly List<Label> effectLabels=new();
     private static readonly Vector2I[] Resolutions=[new(960,600),new(1280,800),new(1600,1000)];
     private string T(string key)=>TranslationServer.Translate(key);
     public override void _Ready()
@@ -67,9 +68,9 @@ public partial class App : Node
         Place(ui,poster,608,126,624,562);
         Label(ui,"TANK",48,126,554,108,106,Ink,true);
         Label(ui,"TROUBLE",45,229,565,117,105,Accent,true);
-        Button(ui,T("START"),53,390,491,61,OpenLobby,true).GrabFocus();
-        Button(ui,T("SETTINGS"),49,643,166,45,()=>OpenSettings(false));
-        Button(ui,T("QUIT"),231,643,132,45,()=>GetTree().Quit());
+        Button(ui,T("START"),53,466,491,61,OpenLobby,true).GrabFocus();
+        Button(ui,T("SETTINGS"),49,648,120,40,()=>OpenSettings(false),quiet:true);
+        Button(ui,T("QUIT"),169,648,160,40,()=>GetTree().Quit(),quiet:true);
     }
     private void StopMatch()
     {
@@ -97,26 +98,23 @@ public partial class App : Node
         Clear(Page.Game,false);
         Rect(ui,Skin.Panel,0,0,280,800);
         Rect(ui,Line,279,0,1,800);
-        roundNo=Label(ui,"",26,28,237,39,24,Ink,true);
-        timer=Label(ui,"",23,64,245,77,56,Ink,true);
-        Label(ui,T("GOAL")+"   "+match!.Config.Goal,26,156,237,38,18,Ink);
-        scoreLabels.Clear(); statusLabels.Clear();
+        roundNo=Label(ui,"",26,24,230,30,20,Ink,true);
+        timer=Label(ui,"",24,54,232,68,52,Ink,true);
+        centerMessage=Label(ui,"",26,132,230,34,20,Ink,true);
+        Label(ui,T("GOAL")+"   "+match!.Config.Goal,26,176,230,28,18,Ink);
+        scoreLabels.Clear(); statusLabels.Clear(); effectLabels.Clear();
         for(int i=0;i<match.Tanks.Count;i++)
         {
-            var t=match.Tanks[i]; int y=220+i*87;
-            Rect(ui,Line,24,y-7,230,1); Rect(ui,Tank.Inks[t.Mark],26,y+6,6,49);
-            Label(ui,"P"+(t.Mark+1),44,y,75,32,22,Ink,true);
-            scoreLabels.Add(Label(ui,"",199,y,55,40,32,Ink,true));
-            statusLabels.Add(Label(ui,"",44,y+32,205,32,16,Ink));
+            var t=match.Tanks[i]; int y=220+i*108;
+            Rect(ui,Line,24,y-10,230,1); Rect(ui,Tank.Inks[t.Mark],24,y+4,10,72);
+            Label(ui,"P"+(t.Mark+1),48,y,90,28,22,Ink,true);
+            var score=Label(ui,"",186,y,68,36,32,Tank.Inks[t.Mark],true);
+            score.HorizontalAlignment=HorizontalAlignment.Right;
+            scoreLabels.Add(score);
+            statusLabels.Add(Label(ui,"",48,y+30,210,22,16,Ink));
+            effectLabels.Add(Label(ui,"",48,y+52,210,22,16,Ink));
         }
         Button(ui,T("PAUSE"),24,723,231,50,Pause);
-        centerMessage=Label(ui,"",350,14,870,52,30,Ink,true);
-        centerMessage.HorizontalAlignment=HorizontalAlignment.Center;
-        if(match.Config.Items)
-        {
-            var items=Label(ui,T("ITEMS"),350,738,870,45,17,Ink);
-            items.HorizontalAlignment=HorizontalAlignment.Center;
-        }
         UpdateHud();
     }
     private void UpdateHud()
@@ -135,11 +133,13 @@ public partial class App : Node
         {
             var t=match.Tanks[i];
             scoreLabels[i].Text=state.Scores[i].ToString();
-            statusLabels[i].Text=!state.Alive.Contains(i)?T("OUT"):t.Effect!=Power.None?T(t.Effect.ToString().ToUpperInvariant()):SourceName(match.Config.Seats[i]);
+            statusLabels[i].Text=!state.Alive.Contains(i)?T("OUT"):SourceName(match.Config.Seats[i]);
+            effectLabels[i].Text=!state.Alive.Contains(i)?"":EffectName(t.Effect);
         }
         if(state.Phase==Phase.Finished) Results();
     }
     private string WinnerText()=>match!.State.Winner<0?T("DRAW"):string.Format(T("ROUND_WIN"),"P"+(match.Tanks[match.State.Winner].Mark+1));
+    private string EffectName(Power effect)=>effect switch { Power.Shield=>T("SHIELD"), Power.Boost=>T("BOOST"), Power.Burst=>T("BURST"), Power.Laser=>T("LASER"), _=>"" };
     private void Pause()
     {
         if(match==null || page!=Page.Game) return;
