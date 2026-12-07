@@ -26,4 +26,4 @@ PickupLife = 10.0
 PickupLimit = 2
 ShieldLife = 8.0
 BoostLife = 5.0
-BoostFactor = 1.25
+BoostFactor = 1.8

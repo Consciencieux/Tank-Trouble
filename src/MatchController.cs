@@ -50,7 +50,7 @@ public partial class MatchController : Node2D
         float zoom=Mathf.Min(894/(board.X+Rules.Wall),660/(board.Y+Rules.Wall));
         camera.Zoom=Vector2.One*zoom;
         camera.Position=board/2 - new Vector2(142,12)/zoom;
-        Tanks.Clear(); pickups.Clear(); Shots.Clear(); untilPickup=Rules.PickupInterval;
+        Tanks.Clear(); pickups.Clear(); Shots.Clear(); untilPickup=Config.Items?0.4f:Rules.PickupInterval;
         var spawns=Field.Layout.Spawns(Config.Seats.Length,random);
         for (int i=0;i<spawns.Length;i++)
         {
@@ -134,24 +134,31 @@ public partial class MatchController : Node2D
     private void Fire(Tank tank)
     {
         if(tank.FireWait>0 || tank.InFlight>=Rules.Capacity) return;
-        bool burst=tank.Effect==Power.Burst;
+        bool burst=tank.Effect==Power.Burst, laser=tank.Effect==Power.Laser;
         int before=tank.InFlight;
-        foreach(float angle in burst?new[]{0f,-.23f,.23f}:new[]{0f})
+        foreach(float angle in burst?new[]{0f,-.5f,.5f}:new[]{0f})
         {
             if(tank.InFlight>=Rules.Capacity) break;
             var direction=tank.Facing.Rotated(angle);
-            var origin=tank.Position+direction*Rules.Muzzle;
-            if(!ClearLine(tank.Position,origin,Rules.ShotRadius)) continue;
-            using var circle=new CircleShape2D { Radius=Rules.ShotRadius };
-            using var query=new PhysicsShapeQueryParameters2D {Shape=circle,CollisionMask=1,Transform=new Transform2D(0,origin)};
-            if(GetWorld2D().DirectSpaceState.IntersectShape(query,1).Count>0) continue;
+            Vector2 origin=tank.Position;
+            bool placed=false;
+            for(float extra=0;extra<=24 && !placed;extra+=4)
+            {
+                origin=tank.Position+direction*(Rules.Muzzle+extra);
+                if(!ClearLine(tank.Position,origin,Rules.ShotRadius)) continue;
+                using var circle=new CircleShape2D { Radius=Rules.ShotRadius };
+                using var query=new PhysicsShapeQueryParameters2D {Shape=circle,CollisionMask=1,Transform=new Transform2D(0,origin)};
+                if(GetWorld2D().DirectSpaceState.IntersectShape(query,1).Count>0) continue;
+                placed=true;
+            }
+            if(!placed) continue;
             var shot=ShotScene.Instantiate<Projectile>();
             shot.OwnerTank=tank; shot.Position=origin; shot.Direction=direction; shot.Life=Rules.ShotLife;
             world.AddChild(shot); Shots.Add(shot);
         }
         if(tank.InFlight==before) return;
         tank.Fired();
-        if(burst) tank.Equip(Power.None);
+        if(burst || laser) tank.Effect=Power.None;
         Sound("fire");
     }
     private void TickItems(float dt)
@@ -171,7 +178,7 @@ public partial class MatchController : Node2D
             && pickups.All(p=>Field.Layout.At(p.Position)!=i)).ToArray();
         if(cells.Length==0) return;
         var item=ItemScene.Instantiate<PowerUp>();
-        item.Kind=(Power)random.Next(1,4); item.Life=Rules.PickupLife;
+        item.Kind=(Power)random.Next(1,5); item.Life=Rules.PickupLife; item.ZIndex=2;
         item.Position=Field.Layout.Center(cells[random.Next(cells.Length)]);
         world.AddChild(item); pickups.Add(item);
     }

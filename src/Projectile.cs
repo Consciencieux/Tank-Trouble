@@ -36,8 +36,7 @@ public partial class Projectile : CharacterBody2D
     }
     public override void _Draw()
     {
-        DrawLine(-Direction*9,Vector2.Zero,new Color("78866e"),4,true);
-        DrawCircle(Vector2.Zero,Rules.ShotRadius+1,new Color("243331"),true,-1,true);
-        DrawCircle(Vector2.Zero,Rules.ShotRadius-1,new Color("fff6b7"),true,-1,true);
+        DrawLine(-Direction*9,Vector2.Zero,Skin.Ink,4,true);
+        DrawCircle(Vector2.Zero,Rules.ShotRadius+1,Skin.Ink,true,-1,true);
     }
 }

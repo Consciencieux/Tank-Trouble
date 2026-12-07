@@ -28,6 +28,6 @@ public partial class MatchRules : Resource
     [Export] public int PickupLimit { get; set; } = 2;
     [Export] public float ShieldLife { get; set; } = 8;
     [Export] public float BoostLife { get; set; } = 5;
-    [Export] public float BoostFactor { get; set; } = 1.25f;
+    [Export] public float BoostFactor { get; set; } = 1.8f;
     [Export] public float[] ThinkInterval { get; set; } = [.25f,.15f,.1f];
 }
