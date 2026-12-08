@@ -123,7 +123,7 @@ public partial class App
     private void ValidateLobby()
     {
         var used=sources.Take(count).Where(x=>x!=4).ToArray();
-        string message=used.Length==0?"HUMAN_REQUIRED":used.Distinct().Count()!=used.Length?"DUPLICATE":
+        string message=used.Distinct().Count()!=used.Length?"DUPLICATE":
             seedText.Length>0 && !int.TryParse(seedText,out _)?"BAD_SEED":"";
         string note=message==""?"":T(message);
         for(int i=0;i<count && note=="";i++)
