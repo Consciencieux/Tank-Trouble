@@ -140,8 +140,20 @@ public partial class Rollouts : Node
         }
         catch(Exception e) { Fail(e); }
     }
+    private void ReportProgress()
+    {
+        try
+        {
+            var path=job.Output+".progress";
+            var temporary=path+".tmp";
+            File.WriteAllText(temporary,$"{number+1}/{job.Matches}");
+            File.Move(temporary,path,true);
+        }
+        catch(Exception) { }
+    }
     private void NextMatch()
     {
+        ReportProgress();
         match.Changed-=Advance;
         RemoveChild(match); match.QueueFree();
         if(++number<job.Matches) { ending=settled=false; Setup(); return; }
