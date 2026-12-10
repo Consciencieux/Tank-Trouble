@@ -6,5 +6,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- Godot translates the UI. The managed runtime can run without a system ICU installation. -->
     <InvariantGlobalization Condition="'$(RuntimeIdentifier)' == 'linux-x64'">true</InvariantGlobalization>
+    <OnnxRuntimeVersion>1.32.0</OnnxRuntimeVersion>
+    <!-- Intel Mac native libraries are available in the 1.20 line. -->
+    <OnnxRuntimeVersion Condition="'$(RuntimeIdentifier)' == 'osx-x64' Or ('$(RuntimeIdentifier)' == '' And '$(NETCoreSdkRuntimeIdentifier)' == 'osx-x64')">1.20.1</OnnxRuntimeVersion>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="$(OnnxRuntimeVersion)" />
+    <Compile Remove="training/**/*.cs" Condition="'$(Configuration)' == 'ExportRelease'" />
+  </ItemGroup>
 </Project>

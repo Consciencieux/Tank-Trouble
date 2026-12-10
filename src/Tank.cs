@@ -86,28 +86,38 @@ public partial class Tank : CharacterBody2D
     }
     private void DrawAim(Color color)
     {
+        var points=AimPath();
+        for(int i=1;i<points.Count;i++)
+        {
+            DrawLine(ToLocal(points[i-1]),ToLocal(points[i]),color,2,true);
+            if(i<points.Count-1) DrawCircle(ToLocal(points[i]),2.5f,color,true,-1,true);
+        }
+    }
+    public System.Collections.Generic.List<Vector2> AimPath()
+    {
         var space=GetWorld2D().DirectSpaceState;
         var dir=Facing;
         var from=GlobalPosition+dir*Rules.Muzzle;
+        var points=new System.Collections.Generic.List<Vector2>{from};
         float remain=Rules.ShotSpeed*Rules.ShotLife;
         for(int bounce=0;bounce<12 && remain>2f;bounce++)
         {
             var hit=space.IntersectRay(PhysicsRayQueryParameters2D.Create(from,from+dir*remain,1));
             if(hit.Count==0)
             {
-                DrawLine(ToLocal(from),ToLocal(from+dir*remain),color,2,true);
-                return;
+                points.Add(from+dir*remain);
+                break;
             }
             var normal=hit["normal"].AsVector2().Normalized();
             var point=hit["position"].AsVector2();
-            if(from.DistanceTo(point)<1f) return;
+            if(from.DistanceTo(point)<1f) break;
             var center=point-dir*Mathf.Min(Rules.ShotRadius,from.DistanceTo(point)*.9f);
-            if(from.DistanceTo(center)<1f) return;
-            DrawLine(ToLocal(from),ToLocal(center),color,2,true);
-            DrawCircle(ToLocal(center),2.5f,color,true,-1,true);
+            if(from.DistanceTo(center)<1f) break;
+            points.Add(center);
             remain-=from.DistanceTo(center);
             dir=dir.Bounce(normal).Normalized();
             from=center+normal*1.5f;
         }
+        return points;
     }
 }

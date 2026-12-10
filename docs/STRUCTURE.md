@@ -8,6 +8,7 @@ Tank-Trouble/
 ├── src/                    C# 游戏与界面
 ├── resources/              比赛参数资源
 ├── assets/                 图标、音效和界面文案
+├── training/               供训练器启动的无窗口比赛场景
 ├── tests/                  无头规则检查和贴墙接触检查
 ├── tools/                  桌面发行包打包脚本
 ├── docs/                   功能、架构、结构和构建说明
@@ -48,3 +49,5 @@ Tank-Trouble/
 `assets/strings.en.translation` 和 `assets/strings.zh.translation` 由 Godot 从 `assets/strings.csv` 导入。改完文案后按[构建与贡献](../CONTRIBUTING.md)重新导入，不要手改这两个二进制文件。
 
 `.godot/`、`dist/` 和本机导出缓存不提交。
+
+神经网络观测与 ONNX 推理在 `src/policy/`，模型导入界面在 `src/ImportDriver.cs`。

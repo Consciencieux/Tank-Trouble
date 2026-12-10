@@ -5,7 +5,9 @@ using static Skin;
 
 public partial class App
 {
-    private static readonly string[] Difficulties=["EASY","NORMAL","HARD"];
+    private static readonly string[] Difficulties=["EASY","NORMAL","HARD","AI"];
+    private const int Learned=3;
+    private readonly string[] modelPaths=new string[4],modelNames=new string[4];
     private int count,size,loops,goal,seconds;
     private bool items;
     private string seedText="";
@@ -36,7 +38,10 @@ public partial class App
         for(int i=0;i<4;i++)
         {
             sources[i]=LoadInt("source"+i,i==0?0:4,0,1000);
-            difficulties[i]=LoadInt("difficulty"+i,1,0,2);
+            difficulties[i]=LoadInt("difficulty"+i,1,0,Learned);
+            string saved=LoadStr("model"+i,"");
+            modelPaths[i]=saved.StartsWith("user://models/",StringComparison.Ordinal) && Godot.FileAccess.FileExists(saved) ? saved : "";
+            modelNames[i]=LoadStr("modelName"+i,"");
             if(sources[i]>=5 && !Input.GetConnectedJoypads().Contains(sources[i]-5)) sources[i]=i==0?0:4;
         }
         Lobby();
@@ -60,7 +65,16 @@ public partial class App
             if(!ids.Contains(sources[i])) sources[i]=ids[0];
             string Title(int id)=> id==4?T("BOT"):id<4?T("KEYBOARD")+" "+(id+1):T("PAD")+" "+(id-4);
             Options(ui,ids.Select(Title).ToArray(),ids.IndexOf(sources[i]),140,y,239,n=>{sources[index]=ids[n];Lobby();});
-            if(sources[i]==4) Options(ui,Difficulties.Select(T).ToArray(),difficulties[i],392,y,250,n=>difficulties[index]=n);
+            if(sources[i]==4)
+            {
+                Options(ui,Difficulties.Select(T).ToArray(),difficulties[i],392,y,250,n=>{difficulties[index]=n; Lobby();});
+                if(difficulties[i]==Learned)
+                {
+                    var name=Label(ui,modelPaths[i]==""?"":modelNames[i],140,y+46,236,37,16,Ink);
+                    name.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+                    Button(ui,T("IMPORT_DRIVER"),392,y+46,146,37,()=>ImportDriver(index),quiet:true);
+                }
+            }
             else
             {
                 string key=sources[i]<4?string.Join("  ",prefs.Bindings.Keys[sources[i]].Select(KeyName)):T("PAD_KEYS");
@@ -109,21 +123,28 @@ public partial class App
     private void ValidateLobby()
     {
         var used=sources.Take(count).Where(x=>x!=4).ToArray();
-        string message=used.Length==0?"HUMAN_REQUIRED":used.Distinct().Count()!=used.Length?"DUPLICATE":
+        string message=used.Distinct().Count()!=used.Length?"DUPLICATE":
             seedText.Length>0 && !int.TryParse(seedText,out _)?"BAD_SEED":"";
-        lobbyNote.Text=message==""?"":T(message); launch.Disabled=message!="";
+        string note=message==""?"":T(message);
+        for(int i=0;i<count && note=="";i++)
+            if(sources[i]==4 && difficulties[i]==Learned && modelPaths[i]=="")
+                note=T("MODEL_REQUIRED")+" P"+(i+1);
+        lobbyNote.Text=note;
+        launch.Disabled=note!="";
     }
     private void Launch()
     {
+        if(launch.Disabled) return;
         for(int i=0;i<4;i++)
         {
+            prefs.File.SetValue(Group,"model"+i,modelPaths[i]); prefs.File.SetValue(Group,"modelName"+i,modelNames[i]);
             prefs.File.SetValue(Group,"source"+i,sources[i]); prefs.File.SetValue(Group,"difficulty"+i,difficulties[i]);
         }
         foreach(var (key,value) in new[]{("count",count),("size",size),("loops",loops),("goal",goal),("seconds",seconds),("items",items?1:0)})
             prefs.File.SetValue(Group,key,value);
         prefs.Set(Group,"seed",seedText);
         var seats=Enumerable.Range(0,count).Select(i=>new Seat(i,sources[i]==4?Source.Bot:sources[i]<4?Source.Keyboard:Source.Pad,
-            sources[i]>=5?sources[i]-5:sources[i],difficulties[i])).ToArray();
+            sources[i]>=5?sources[i]-5:sources[i],difficulties[i],sources[i]==4 && difficulties[i]==Learned?modelPaths[i]:null)).ToArray();
         Start(new MatchConfig(seats,size,loops,goal,seconds,int.TryParse(seedText,out int seed)?seed:Random.Shared.Next(),items));
     }
 }

@@ -85,6 +85,19 @@ public partial class App : Node
         StopMatch();
         match=GD.Load<PackedScene>("res://scenes/Match.tscn").Instantiate<MatchController>();
         match.Config=config; match.Rules=rules; match.Inputs=prefs.Bindings; match.Sound=Play; match.ReduceMotion=reduce;
+        try { match.PrepareModels(); }
+        catch(Exception error)
+        {
+            match.Free(); match=null; Lobby();
+            lobbyNote.Text=T("MODEL_ERROR")+" "+error.Message;
+            return;
+        }
+        match.ModelFailed+=error=>
+        {
+            StopMatch();
+            Lobby();
+            lobbyNote.Text=T("MODEL_ERROR")+" "+error.Message;
+        };
         AddChild(match);
         Hud(); match.Changed+=UpdateHud;
     }

@@ -25,11 +25,13 @@ Tank Trouble 用 Godot 4 的场景树跑一场本地比赛，界面和规则都�
 
 ## 输入
 
-每个人每帧得到一条 `PlayerCommand`：油门、转向和是否发射。键盘和手柄走 `HumanController`，电脑走 `BotController`。
+每个人每帧得到一条 `PlayerCommand`：油门、转向和是否发射。键盘和手柄走 `HumanController`，规则电脑走 `BotController`，AI 走 `PolicyDriver`。
 
 键盘不在物理帧里直接读按键状态来发射。`App` 把按键放进 `Bindings` 的队列，`TakeFire` 取走一次。因此按住不放不会连射，每按一次只记一发。手柄的发射键同样进这个队列。转向和油门仍按当前帧的摇杆或方向键读取。
 
 电脑每隔 `ThinkInterval` 想一次。能直线看见另一辆坦克时朝它开炮，否则沿寻路图走到相邻格子中心。贴墙不动超过约 0.9 秒会短暂停下并倒车。
+
+AI 座位携带模型路径。开局时，同一份 ONNX 在该场比赛中只加载一次。每辆 AI 坦克单独读取 `BoardObservation`，用模型分数选择动作，随后与真人共享移动、碰撞、冷却及道具逻辑。训练场景也从这个接口驱动真实比赛，记录回合结果和道具使用。训练器与模型导出工具位于配套的 shooting-policies 项目。
 
 ## 炮弹和激光
 
