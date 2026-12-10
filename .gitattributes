@@ -1,0 +1,9 @@
+# 统一以 LF 存储和检出。Godot 写出的 project.godot 和 *.import 只有 LF，
+# 而 system 级 core.autocrlf=true 会把它们判成常驻「已修改」。
+* text=auto eol=lf
+
+# 二进制资源不参与换行转换与文本合并
+*.wav binary
+*.translation binary
+*.png binary
+*.p12 binary

@@ -12,6 +12,19 @@ godot --path .
 
 也可以用 Godot .NET 编辑器打开 `project.godot`，按 F5 启动游戏。
 
+## 启动后只有一片白
+
+窗口标题是 `Tank Trouble (DEBUG)`、但没有封面，说明进程和渲染都正常，只是主场景里没有节点在画东西。清屏色是 `#f5f5f5`，所以看到的是近白背景。
+
+按顺序查这两件事：
+
+1. `.godot/mono/temp/bin/Debug/TankGame.dll` 在不在。C# 脚本不在运行时编译，缺这个程序集时 `scenes/Main.tscn` 的 `App.cs` 会加载失败，`App._Ready()` 不会执行。
+2. 控制台有没有 `Cannot instantiate C# script … Script: 'res://src/App.cs'`。出现这句就是上一条没满足。
+
+编译产物放在 `.godot/` 里，删掉 `.godot/`（手动清理、`git clean -xdf`、新克隆只跑 `godot --path .`）会连程序集一起删掉，症状相同。重新执行本文开头的 `dotnet build` 与 `--import` 即可。
+
+如果日志里没有这句，而是 `_Ready()` 抛出的 C# 堆栈，那是某个资源加载成 null，按堆栈指向的位置查。
+
 ## 导出发行包
 
 先在编辑器的导出模板管理器安装 **4.7.2.stable.mono** 模板。首次自包含发布时，.NET 会还原目标架构的运行时包。在 macOS 上运行以下命令即可在 `dist/` 生成三个带运行时、游戏资源与许可证的压缩包。

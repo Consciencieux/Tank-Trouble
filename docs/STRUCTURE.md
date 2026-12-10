@@ -12,6 +12,7 @@ Tank-Trouble/
 ├── tools/                  桌面发行包打包脚本
 ├── docs/                   功能、架构、结构和构建说明
 ├── project.godot           Godot 项目配置
+├── .gitattributes          文本文件统一按 LF 检出
 ├── export_presets.cfg      Windows、Linux 和 macOS 导出预设
 ├── TankGame.csproj         .NET 工程
 ├── global.json             要求的 .NET SDK 版本
