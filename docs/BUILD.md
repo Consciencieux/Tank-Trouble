@@ -1,39 +1,50 @@
-# 从源码运行
+# 从源码运行和打包
 
-使用 Godot 4.7.2 **.NET 版**、同版本 .NET 导出模板和 .NET SDK 11.0.100。游戏使用 C#，目标框架为 `net11.0`。三个桌面发行包均自带 .NET 11 运行时。渲染使用 Compatibility，物理更新频率为 60 Hz。
+## 启动游戏
 
-以下命令在仓库根目录运行。`godot` 指 .NET 版编辑器可执行文件，在 macOS 上通常位于 `/Applications/Godot_mono.app/Contents/MacOS/Godot`。`dotnet --version` 应能从当前目录找到 `global.json` 声明的 SDK。
+安装 Godot 4.7.2 的 .NET 版和 .NET SDK 11.0.100。普通版 Godot 无法加载本项目的 C# 脚本。游戏以 `net11.0` 为目标框架，使用 Compatibility 渲染器，每秒更新 60 个物理帧。
+
+在仓库根目录执行以下命令。`godot` 代表 .NET 版编辑器的可执行文件。如果它不在系统搜索路径里，请换成完整路径。先用 `dotnet --version` 核对 [global.json](../global.json) 指定的 SDK。
 
 ```sh
+dotnet --version
 dotnet build TankGame.csproj
 godot --headless --editor --import
 godot --path .
 ```
 
-也可以用 Godot .NET 编辑器打开 `project.godot`，按 F5 启动游戏。
+前两步确认工具链并编译 C#，第三步导入资源。最后一步也可以在编辑器里完成，打开 `project.godot` 后按 F5。
 
-## 启动后只有一片白
+## 启动白屏排查
 
-窗口标题是 `Tank Trouble (DEBUG)`、但没有封面，说明进程和渲染都正常，只是主场景里没有节点在画东西。清屏色是 `#f5f5f5`，所以看到的是近白背景。
+如果窗口只有接近白色的背景，先看启动终端里的第一条错误。项目的清屏色是 `#f5f5f5`，仅凭背景颜色无法判断哪里出了问题。
 
-按顺序查这两件事：
+1. 如果看到 `Cannot instantiate C# script`，并且报错指向 `res://src/App.cs`，先检查 `.godot/mono/temp/bin/Debug/TankGame.dll`。新克隆的仓库和清理过 `.godot/` 的目录都需要重新编译并导入资源。
+2. 如果程序集已经生成，确认使用的是 .NET 版编辑器。编译失败时，先处理 `dotnet build` 报出的错误。
+3. 如果调用栈已经进入 `App._Ready()`，从异常指向的源码行查起。涉及资源加载时，核对路径和导入日志。
 
-1. `.godot/mono/temp/bin/Debug/TankGame.dll` 在不在。C# 脚本不在运行时编译，缺这个程序集时 `scenes/Main.tscn` 的 `App.cs` 会加载失败，`App._Ready()` 不会执行。
-2. 控制台有没有 `Cannot instantiate C# script … Script: 'res://src/App.cs'`。出现这句就是上一条没满足。
+## 规则与碰撞检查
 
-编译产物放在 `.godot/` 里，删掉 `.godot/`（手动清理、`git clean -xdf`、新克隆只跑 `godot --path .`）会连程序集一起删掉，症状相同。重新执行本文开头的 `dotnet build` 与 `--import` 即可。
+```sh
+godot --headless res://tests/RuleChecks.tscn
+godot --headless res://tests/WallContact.tscn
+```
 
-如果日志里没有这句，而是 `_Ready()` 抛出的 C# 堆栈，那是某个资源加载成 null，按堆栈指向的位置查。
+[RuleChecks](../tests/RuleChecks.cs) 检查三档地图的连通性、外墙、固定种子和出生点，也检查同时出局、超时、跨回合计分和新比赛清零。
 
-## 导出发行包
+[WallContact](../tests/WallContact.cs) 让坦克以 45 度角顶住竖墙，继续前进 70 个物理帧。沿墙位移应为零，随后还要能倒车脱离并原地转向。
 
-先在编辑器的导出模板管理器安装 **4.7.2.stable.mono** 模板。首次自包含发布时，.NET 会还原目标架构的运行时包。在 macOS 上运行以下命令即可在 `dist/` 生成三个带运行时、游戏资源与许可证的压缩包。
+这两项检查不操作菜单。改动页面后，还要在 Godot 中打开对应页面，按[贡献指南](../CONTRIBUTING.md)验证操作。
+
+## 打包三个桌面版本
+
+在 Godot 的导出模板管理器里安装 `4.7.2.stable.mono` 模板。首次导出时，.NET 需要还原各架构的运行时包。在 macOS 上运行[打包脚本](../tools/package.sh)即可生成 [README](../README.md) 列出的三个压缩包，输出目录为 `dist/`。
 
 ```sh
 GODOT=/Applications/Godot_mono.app/Contents/MacOS/Godot ./tools/package.sh
 ```
 
-在已配置相同工具链的桌面开发机上，也可使用相应预设单独导出。先创建输出目录并在 `dist/` 创建空文件 `.gdignore`，以免编辑器扫描构建产物。
+只导出一个平台时，先创建 `dist/` 和对应的输出子目录，在 `dist/` 里放一个空的 `.gdignore` 文件，防止编辑器扫描导出产物。按目标平台选一条命令。
 
 ```sh
 godot --headless --export-release "Windows x64" dist/windows/TankGame.exe
@@ -41,22 +52,12 @@ godot --headless --export-release "Linux x64" dist/linux/TankGame.x86_64
 godot --headless --export-release "macOS Universal" dist/TankTrouble-macOS.zip
 ```
 
-macOS 导出预设同时包含 arm64 和 x86_64。可用 `ditto -x -k dist/TankTrouble-macOS.zip dist/` 解压。公开分发时可使用自己的 Developer ID 证书签名并公证。Windows 和 Linux 应保留整个导出目录，包括可执行文件、PCK、程序集和原生运行时。
+Windows 和 Linux 要保留整个导出目录，包括可执行文件、PCK、程序集和原生运行时。macOS 包含 arm64 和 x86_64 两种架构，可以用 `ditto -x -k dist/TankTrouble-macOS.zip dist/` 解压。公开分发时可用自己的 Developer ID 证书签名并公证。
 
-## 规则检查
+单独导出后如需分发，请按打包脚本补齐 README、[玩家指南](PLAY.md)、项目许可证和[第三方声明](../THIRD_PARTY_NOTICES.md)列出的文件。
 
-```sh
-godot --headless res://tests/RuleChecks.tscn
-```
+## 以往的试玩记录
 
-检查覆盖三档地图、不同环路比例下的墙体和出生点，以及同时淘汰、超时、跨回合积分和新对局清零。迷宫、寻路图、墙体绘制和碰撞共用同一份拓扑，规则参数在 `resources/MatchRules.tres` 中调整。
+早期版本曾在 Apple Silicon Mac 上通过窗口验证键盘输入、发射、暂停、回合结算、设置保存、护盾、散射、炮口受阻和反弹自伤。当时的菜单和结算入口后来改过，当前操作见[玩家指南](PLAY.md)。
 
-## 试玩记录
-
-下面这段是更早一次窗口试玩的记录。当时封面还分成单人和本地对战，结算还有复赛。当前入口和结算按钮以 [功能目录](FEATURES.md) 为准。
-
-在 Apple Silicon Mac 上通过真实游戏窗口跑通了当时的大厅、开局、独立键盘输入、发射、暂停和回合结算。重启后可恢复语言、音量和改键设置。额外验证了护盾抵消命中、散射配额、炮口被墙堵住时取消发射，以及弹丸反弹后淘汰发射者。
-
-斜向顶墙的物理场景可用 `godot --headless res://tests/WallContact.tscn` 重跑。坦克以 45° 接触竖墙后，持续前进 70 个物理帧，沿墙位移为零。场景接着检查倒车脱离和原地转向。电脑玩家在三档地图上均能移动并完成回合。
-
-macOS Universal 包已在 Apple Silicon 原生环境和 Rosetta 的 x86_64 环境启动。Linux x64 包在 Debian 容器中验证了无窗口启动，图形桌面与手柄硬件待实机试玩。Windows x64 已检查归档中的可执行文件、PCK、程序集及 .NET 11 运行时，待 Windows 实机试玩。
+当时的 macOS 包在 Apple Silicon 原生环境和 Rosetta 下都能启动。Linux x64 包只在 Debian 容器里做过无窗口启动检查，Windows x64 包只核对过归档内容。这些记录没有覆盖当前发行包的桌面操作和手柄实测。

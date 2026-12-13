@@ -1,53 +1,36 @@
 # 仓库结构
 
-本文说明目录用途和常见改动的位置。比赛如何跑起来见[架构](ARCHITECTURE.md)。
+用 Godot 打开 [project.godot](../project.godot)，从 [Main.tscn](../scenes/Main.tscn) 启动游戏。页面控件由 C# 创建。想改开局页的布局，可以直接看 [LobbyUi.cs](../src/LobbyUi.cs)。
 
-```text
-Tank-Trouble/
-├── scenes/                 主场景和坦克、炮弹、道具的场景
-├── src/                    C# 游戏与界面
-├── resources/              比赛参数资源
-├── assets/                 图标、音效和界面文案
-├── training/               供训练器启动的无窗口比赛场景
-├── tests/                  无头规则检查和贴墙接触检查
-├── tools/                  桌面发行包打包脚本
-├── docs/                   功能、架构、结构和构建说明
-├── project.godot           Godot 项目配置
-├── .gitattributes          文本文件统一按 LF 检出
-├── export_presets.cfg      Windows、Linux 和 macOS 导出预设
-├── TankGame.csproj         .NET 工程
-├── global.json             要求的 .NET SDK 版本
-├── README.md               给玩家的说明
-├── CONTRIBUTING.md         构建、检查和提交更改
-├── AGENTS.md               修改项目时的约定
-└── THIRD_PARTY_NOTICES.md  引擎与运行时的第三方声明
-```
+## 按功能找文件
 
-## 常见改动
+下表中的源码都在 [src](../src/) 下。`App.cs`、`LobbyUi.cs`、`SettingsUi.cs` 和 `ImportDriver.cs` 共同定义 `App` 类。
 
-| 修改内容 | 主要位置 |
+| 要改的内容 | 文件 |
 | --- | --- |
-| 封面、对局侧栏、暂停和结算 | `src/App.cs` |
-| 开局：玩家、地图和对局 | `src/LobbyUi.cs` |
-| 设置、键位和窗口 | `src/SettingsUi.cs` |
-| 界面颜色、按钮和字体 | `src/Skin.cs` |
-| 封面右侧海报 | `src/Poster.cs` |
-| 回合循环、发射和道具生成 | `src/MatchController.cs` |
-| 坦克移动、绘制和激光预览 | `src/Tank.cs` |
-| 炮弹反弹 | `src/Projectile.cs` |
-| 道具图标 | `src/PowerUp.cs` |
-| 迷宫墙和出生点 | `src/Maze.cs` |
-| 墙的绘制和碰撞形状 | `src/Arena.cs` |
-| 回合积分和胜负 | `src/RoundState.cs` |
-| 键盘、手柄和电脑玩家 | `src/Controllers.cs` |
-| 本机设置读写 | `src/Preferences.cs` |
-| 速度、地图尺寸、道具持续时间 | `src/MatchRules.cs`、`resources/MatchRules.tres` |
-| 中英文界面文字 | `assets/strings.csv` |
-| 规则回归 | `tests/RuleChecks.cs` |
-| 贴墙接触 | `tests/WallContact.cs` |
+| 主菜单、侧栏、暂停和结算 | `App.cs`。封面插图由 `Poster.cs` 绘制 |
+| 玩家位置、地图选项、开局校验 | `LobbyUi.cs` |
+| 改键、声音和画面设置 | `SettingsUi.cs`。本机配置由 `Preferences.cs` 读写 |
+| 按钮样式、颜色和字体 | `Skin.cs` |
+| 键盘、手柄、规则电脑和比赛配置 | `Controllers.cs` |
+| 模型选择与本地副本 | `ImportDriver.cs` |
+| AI 观测、模型检查和动作选择 | `policy/BoardObservation.cs`、`policy/PolicyModel.cs` |
+| 回合循环、发射、道具生成和镜头 | `MatchController.cs` |
+| 存活名单、积分和回合阶段 | `RoundState.cs` |
+| 迷宫、出生点和寻路 | `Maze.cs`。`Arena.cs` 负责绘制和碰撞 |
+| 坦克移动、道具效果和激光预览 | `Tank.cs` |
+| 炮弹飞行与反弹、道具图标 | `Projectile.cs`、`PowerUp.cs` |
 
-`assets/strings.en.translation` 和 `assets/strings.zh.translation` 由 Godot 从 `assets/strings.csv` 导入。改完文案后按[构建与贡献](../CONTRIBUTING.md)重新导入，不要手改这两个二进制文件。
+## 场景和资源
 
-`.godot/`、`dist/` 和本机导出缓存不提交。
+- [scenes](../scenes/) 存放主场景、比赛场景和坦克、炮弹、道具的场景文件。
+- [MatchRules.tres](../resources/MatchRules.tres) 保存比赛参数。[MatchRules.cs](../src/MatchRules.cs) 定义字段和默认值。
+- [assets](../assets/) 存放图标、音效和[中英文文案](../assets/strings.csv)。音频总线在 [default_bus_layout.tres](../default_bus_layout.tres)。
 
-神经网络观测与 ONNX 推理在 `src/policy/`，模型导入界面在 `src/ImportDriver.cs`。
+## 开发工具
+
+[TankGame.csproj](../TankGame.csproj) 声明 C# 项目依赖，[global.json](../global.json) 指定 SDK。[导出预设](../export_presets.cfg)定义目标平台，[打包脚本](../tools/package.sh)把发行包写入 `dist/`。
+
+[tests](../tests/) 里的 `RuleChecks` 检查迷宫和计分，`WallContact` 检查贴墙移动。运行方法见[构建指南](BUILD.md)。
+
+[training/Rollouts.tscn](../training/Rollouts.tscn) 和 [Rollouts.cs](../training/Rollouts.cs) 供训练器采集对局数据。训练命令和模型导出见 [shooting-policies](https://github.com/Consciencieux/shooting-policies)。

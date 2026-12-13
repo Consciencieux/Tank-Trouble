@@ -128,7 +128,7 @@ public partial class App
         string note=message==""?"":T(message);
         for(int i=0;i<count && note=="";i++)
             if(sources[i]==4 && difficulties[i]==Learned && modelPaths[i]=="")
-                note=T("MODEL_REQUIRED")+" P"+(i+1);
+                note=string.Format(T("MODEL_REQUIRED"),"P"+(i+1));
         lobbyNote.Text=note;
         launch.Disabled=note!="";
     }

@@ -1,44 +1,27 @@
-# Tank Trouble · 坦克动荡
+# 坦克动荡（Tank Trouble）
 
-坦克在迷宫里相遇，炮弹撞墙后会反弹，也能击中发射者。一发命中即可淘汰对手。每回合最后留下的坦克得一分，默认先拿到五分者获胜。
+两到四辆坦克在同一座迷宫里交手。炮弹撞墙会反弹，绕过拐角也可能打中自己。每回合最后留下的坦克得 1 分，默认先拿到 5 分就赢得比赛。
 
-## 开始游戏
+可以在一台电脑上和朋友一起玩，也可以独自挑战电脑，或让几位电脑车手同场比赛。游戏全程离线运行。
 
-在 `dist/` 选择对应平台的发行包，完整解压后启动。游戏可离线运行，发行包自带 .NET 运行时。
+## 启动游戏
+
+拿到发行包后，先完整解压，再打开对应的启动文件。请保留同一目录下的其他文件。发行包自带 .NET 运行时。
 
 | 系统 | 发行包 | 启动文件 |
 | --- | --- | --- |
-| macOS · Apple Silicon / Intel | `TankTrouble-macOS.zip` | `Tank Trouble.app` |
-| Windows · x64 | `TankTrouble-Windows-x64.zip` | `TankGame.exe` |
-| Linux · x64 | `TankTrouble-Linux-x64.tar.gz` | `./TankGame.x86_64` |
+| Windows x64 | `TankTrouble-Windows-x64.zip` | `TankGame.exe` |
+| macOS（Apple Silicon 或 Intel） | `TankTrouble-macOS.zip` | `Tank Trouble.app` |
+| Linux x64 | `TankTrouble-Linux-x64.tar.gz` | `./TankGame.x86_64` |
 
-选 **开始游戏** 进入开局。一场比赛有 2–4 辆坦克，每个位置可以是一组键盘、一个已连接的手柄或电脑。默认是键盘 1 对一台电脑。选好后按 **开始对局**。
+点击「开始游戏」，再点「开始对局」，就能和普通难度的电脑比赛。用 W、S 前进和后退，A、D 转向，空格发射，Esc 暂停。
 
-简单、普通和困难电脑会预判来弹，车身转向后用前进或倒车避开弹路。
+多人同玩、手柄操作、地图设置、道具和模型导入见[玩家指南](docs/PLAY.md)。
 
-电脑难度选 **AI** 后，点 **导入 ONNX…** 为这个位置选择车手模型，再开始对局。游戏会记住该位置上次导入的模型。
+## 源码与训练
 
-| 操作 | 键盘 1 | 键盘 2 | 手柄 |
-| --- | --- | --- | --- |
-| 前进 / 后退 | W / S | ↑ / ↓ | 左摇杆或方向键上下 |
-| 向左 / 向右转 | A / D | ← / → | 左摇杆或方向键左右 |
-| 发射 | 空格 | Enter | A / 南侧面键 |
-| 暂停 / 继续 | Esc | Esc | Start |
+从源码运行游戏，请看[构建指南](https://github.com/Consciencieux/Tank-Trouble/blob/main/docs/BUILD.md)。参与开发前，请阅读[贡献指南](https://github.com/Consciencieux/Tank-Trouble/blob/main/CONTRIBUTING.md)。
 
-每按一次发射一炮。每辆坦克同时最多保有五发炮弹，炮弹从车身碰撞范围外生成。贴墙时需要先给炮口留出空间。全员同时淘汰，或时间结束时仍有多人存活，本回合平局。每个新回合都换一张地图。
+想训练自己的电脑车手，请使用 [shooting-policies](https://github.com/Consciencieux/shooting-policies)。训练完成后，在开局页给 AI 玩家导入 `driver.onnx`。
 
-打开 **道具** 后，迷宫里会生成可拾取的图标。护盾在八秒内抵消一次命中。加速在五秒内把目标速度提到 1.8 倍。散射让下一次成功发射最多散出三发。激光在下一发射出之前画出它的反弹路径。每辆坦克同时持有一种效果。
-
-**设置** 可调整四组键位、音量、动态效果、窗口尺寸、全屏及中英文。键位按实体键盘位置绑定。窗口失焦或参赛手柄断开时，对局自动暂停。重新接入对应手柄可继续，也可以回开局重选设备。
-
-开局把选项分成玩家、地图和对局。地图决定大小、额外通道和种子。对局决定道具开关、获胜分数和回合时长。填入整数种子可重玩相同的地图序列，留空则每场随机生成。这些选择保存在 Godot 的 `user://settings.cfg`。
-
-## 文档
-
-- [功能目录](docs/FEATURES.md)：现在的规则、道具和限制。
-- [架构](docs/ARCHITECTURE.md)：一场比赛从开局到结算怎么走。
-- [仓库结构](docs/STRUCTURE.md)：目录和常见改动的位置。
-- [构建与贡献](CONTRIBUTING.md)：环境、运行、检查和提交。导出命令的细节在 [构建指南](docs/BUILD.md)。
-- [项目开发约定](AGENTS.md)：改代码时要一起维护哪些文档。
-
-项目采用 [MIT 许可证](LICENSE)。引擎与运行时信息见 [第三方声明](THIRD_PARTY_NOTICES.md)。
+项目采用 [MIT 许可证](LICENSE)。引擎和运行时的许可信息见[第三方声明](THIRD_PARTY_NOTICES.md)。
