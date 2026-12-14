@@ -102,7 +102,7 @@ public partial class App : Node
         Hud(); match.Changed+=UpdateHud;
     }
     private string SourceName(Seat seat)=>seat.Source switch {
-        Source.Bot=>T("BOT")+" · "+T(Difficulties[seat.Difficulty]),
+        Source.Bot=>string.Format(T("BOT_LABEL"),T(Difficulties[seat.Difficulty])),
         Source.Pad=>T("PAD")+" "+(seat.Device+1),
         _=>T("KEYBOARD")+" "+(seat.Device+1)
     };
