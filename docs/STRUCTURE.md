@@ -29,7 +29,7 @@
 
 ## 开发工具
 
-[TankGame.csproj](../TankGame.csproj) 声明 C# 项目依赖，[global.json](../global.json) 指定 SDK。[导出预设](../export_presets.cfg)定义目标平台，[打包脚本](../tools/package.sh)把发行包写入 `dist/`。
+[TankGame.csproj](../TankGame.csproj) 声明 C# 项目依赖，[global.json](../global.json) 指定 SDK。[导出预设](../export_presets.cfg)定义目标平台，[打包脚本](../tools/package.sh)把发行包写入 `dist/`。[发布工作流](../.github/workflows/release.yml)在推送版本标签后执行这个脚本，并把三个压缩包传到 GitHub Release。步骤见[构建指南](BUILD.md)。
 
 [tests](../tests/) 里的 `RuleChecks` 检查迷宫和计分，`WallContact` 检查贴墙移动。运行方法见[构建指南](BUILD.md)。
 

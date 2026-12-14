@@ -1,0 +1,78 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Install Godot .NET 4.7.2
+        run: |
+          set -eu
+          version=4.7.2-stable
+          base="https://github.com/godotengine/godot/releases/download/${version}"
+          root="${RUNNER_TEMP}/godot"
+          mkdir -p "$root"
+          curl -fsSL -o "$root/editor.zip" "$base/Godot_v${version}_mono_macos.universal.zip"
+          curl -fsSL -o "$root/templates.tpz" "$base/Godot_v${version}_mono_export_templates.tpz"
+          unzip -q "$root/editor.zip" -d "$root/editor"
+          unzip -q "$root/templates.tpz" -d "$root/templates-src"
+          editor=$(find "$root/editor" -type f -path '*/MacOS/Godot' -print -quit)
+          if [ -z "$editor" ]; then
+            echo "Godot editor binary was not found in the macOS archive" >&2
+            find "$root/editor" -maxdepth 3 -print >&2
+            exit 1
+          fi
+          dest="${HOME}/Library/Application Support/Godot/export_templates/4.7.2.stable.mono"
+          mkdir -p "$dest"
+          cp -R "$root/templates-src/templates/." "$dest/"
+          grep -qx '4.7.2.stable.mono' "$dest/version.txt"
+          echo "GODOT=${editor}" >> "$GITHUB_ENV"
+
+      - name: Package desktop builds
+        run: ./tools/package.sh
+
+      - name: Check archives
+        run: |
+          set -eu
+          test -s dist/TankTrouble-macOS.zip
+          test -s dist/TankTrouble-Windows-x64.zip
+          test -s dist/TankTrouble-Linux-x64.tar.gz
+          unzip -l dist/TankTrouble-macOS.zip | grep -q 'Tank Trouble.app/'
+          unzip -l dist/TankTrouble-Windows-x64.zip | grep -q 'TankGame.exe'
+          tar -tzf dist/TankTrouble-Linux-x64.tar.gz | grep -q 'TankGame.x86_64'
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          version=${GITHUB_REF_NAME#v}
+          awk -v version="$version" '
+            $0 ~ "^## " version "( |$)" { found=1 }
+            found && /^## / && $0 !~ "^## " version "( |$)" { exit }
+            found { print }
+          ' CHANGELOG.md > "${RUNNER_TEMP}/notes.md"
+          if ! grep -q '^[^#[:space:]]' "${RUNNER_TEMP}/notes.md"; then
+            echo "CHANGELOG.md has no notes for ${version}" >&2
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file "${RUNNER_TEMP}/notes.md" \
+            dist/TankTrouble-macOS.zip \
+            dist/TankTrouble-Windows-x64.zip \
+            dist/TankTrouble-Linux-x64.tar.gz
